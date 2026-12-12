@@ -30,7 +30,7 @@ module.exports = async (req, res) => {
     );
 
     const recent = await db.query(
-      `select id, category, started_at, counted_seconds, status
+      `select id, category, started_at, counted_seconds, status, auto_stopped
          from sessions
         where device_id = $1
         order by started_at desc
@@ -57,6 +57,7 @@ module.exports = async (req, res) => {
         startedAt: r.started_at,
         countedSeconds: r.counted_seconds,
         status: r.status,
+        autoStopped: r.auto_stopped,
       })),
     });
   } catch (err) {

@@ -97,6 +97,7 @@
 
   function begin(session) {
     state.session = { id: session.id, category: session.category };
+    FL.running(session.id);
     state.startedAt = new Date(session.startedAt).getTime();
     state.lastMilestone = Math.floor((Date.now() - state.startedAt) / (30 * 60 * 1000));
     setRunningUI(true);
@@ -104,6 +105,7 @@
   }
 
   function endUI() {
+    FL.finished();
     state.session = null;
     state.startedAt = 0;
     clearInterval(state.tick);
@@ -152,6 +154,8 @@
         el.rank.textContent = me.rankToday ? '#' + me.rankToday : '\u2013';
         if (me.running && !state.session) begin(me.running);
         else if (!me.running && state.session) endUI();
+        else if (me.running) FL.running(me.running.id);
+        else FL.finished();
       })
       .catch(function () { /* keep last values */ });
   }
@@ -224,6 +228,11 @@
 
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) { refresh(); refreshMini(); }
+  });
+
+  /* The server closed the session because the beats stopped. */
+  document.addEventListener('fl:session-closed', function () {
+    refresh().then(refreshMini);
   });
 
   selectCategory((function () {

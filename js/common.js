@@ -120,8 +120,82 @@
     toastTimer = setTimeout(function () { el.classList.remove('is-on'); }, 3400);
   }
 
+  /* ---------------- keepalive ----------------
+     While a session runs we ping /api/beat every 25s. If the tab is closed, the browser is
+     force-stopped or the phone dies, the beats stop and the server saves the session at the
+     last beat instead of losing it. The session id lives in localStorage so it survives a
+     reload, and every page beats, not only the timer page. */
+  var SESSION_KEY = 'fl.session';
+  var beatTimer = null;
+
+  function storedSession() {
+    try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; }
+  }
+
+  function setSession(id) {
+    try {
+      if (id) localStorage.setItem(SESSION_KEY, id);
+      else localStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* private mode */ }
+  }
+
+  function beat(sessionId) {
+    return api('/api/beat', { method: 'POST', body: { deviceId: deviceId(), sessionId: sessionId } })
+      .then(function (data) {
+        if (!data || data.closed) {
+          setSession(null);
+          stopBeats();
+          document.dispatchEvent(new CustomEvent('fl:session-closed'));
+        }
+        return data;
+      })
+      .catch(function () { /* offline: the server closes it at the last beat */ });
+  }
+
+  function startBeats() {
+    var id = storedSession();
+    if (!id || beatTimer) return;
+    beat(id);
+    beatTimer = setInterval(function () {
+      var sid = storedSession();
+      if (!sid) { stopBeats(); return; }
+      beat(sid);
+    }, 25000);
+  }
+
+  function stopBeats() {
+    if (beatTimer) { clearInterval(beatTimer); beatTimer = null; }
+  }
+
+  function markRunning(sessionId) {
+    setSession(sessionId);
+    startBeats();
+  }
+
+  function markFinished() {
+    setSession(null);
+    stopBeats();
+  }
+
+  function beacon() {
+    var sid = storedSession();
+    if (!sid || !navigator.sendBeacon) return;
+    try {
+      var blob = new Blob([JSON.stringify({ deviceId: deviceId(), sessionId: sid })], { type: 'application/json' });
+      navigator.sendBeacon('/api/beat', blob);
+    } catch (e) { /* ignore */ }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) beacon();
+    else startBeats();
+  });
+  window.addEventListener('pagehide', beacon);
+
   window.FL = {
     CATS: CATS,
+    running: markRunning,
+    finished: markFinished,
     CAT_ICONS: CAT_ICONS,
     deviceId: deviceId(),
     api: api,
@@ -132,4 +206,6 @@
     skeleton: skeleton,
     toast: toast
   };
+
+  startBeats();
 }());

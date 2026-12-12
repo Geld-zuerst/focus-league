@@ -150,7 +150,9 @@
       cat.textContent = FL.CATS[s.category] || 'Focus';
       var when = document.createElement('span');
       when.className = 'session-when';
-      when.textContent = s.status === 'running' ? 'running now' : FL.timeAgo(s.startedAt);
+      when.textContent = s.status === 'running'
+        ? 'running now'
+        : FL.timeAgo(s.startedAt) + (s.autoStopped ? ' \u00b7 ended by itself' : '');
       main.appendChild(cat);
       main.appendChild(when);
 

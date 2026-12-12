@@ -17,8 +17,14 @@ create table if not exists sessions (
   counted_seconds  integer not null default 0,
   status           text not null default 'running',
   capped           boolean not null default false,
-  ip_hash          text
+  ip_hash          text,
+  last_beat_at     timestamptz not null default now(),
+  auto_stopped     boolean not null default false
 );
+
+-- added later: a running session is kept alive by a heartbeat from the browser
+alter table sessions add column if not exists last_beat_at timestamptz not null default now();
+alter table sessions add column if not exists auto_stopped boolean not null default false;
 
 create index if not exists sessions_device_started_idx on sessions (device_id, started_at desc);
 create index if not exists sessions_ended_idx on sessions (ended_at);

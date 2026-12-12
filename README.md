@@ -23,7 +23,11 @@ Live app: <https://focus-league-app.vercel.app>
 ## Honesty rules
 
 - Sessions under 60 seconds are discarded.
-- A single session is capped at 4 hours. A session nobody stops is dropped after 4 hours (counted 0), so an open tab cannot farm hours.
+- A single session is capped at 4 hours.
+- A running session sends a heartbeat every 25 seconds. If the tab is closed, the browser is
+  force-stopped or the phone dies, the session is saved at the last heartbeat instead of being
+  lost, and the log marks it as ended by itself. Time after the last heartbeat is not counted,
+  because the server cannot know the work was still happening.
 - A device can count at most 12 hours per day and 24 sessions per day.
 - New devices per network are capped at 40 per day, so one person cannot flood the board while
   a shared campus network still lets a whole floor of people in.
