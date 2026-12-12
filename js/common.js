@@ -67,12 +67,14 @@
 
   function fmtShort(secs) {
     if (!secs) return '0m';
-    var h = Math.floor(secs / 3600);
-    var m = Math.round((secs % 3600) / 60);
+    /* Round to whole minutes first, then split, so 3599s reads 1h and not 60m. */
+    var totalMin = Math.round(secs / 60);
+    if (totalMin < 1) return Math.round(secs) + 's';
+    var h = Math.floor(totalMin / 60);
+    var m = totalMin % 60;
     if (h && m) return h + 'h ' + m + 'm';
     if (h) return h + 'h';
-    if (m) return m + 'm';
-    return secs + 's';
+    return m + 'm';
   }
 
   /* Compact form for chart axes: 2h, 2.5h, 45m, 0. */
