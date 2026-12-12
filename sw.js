@@ -15,6 +15,10 @@ self.addEventListener('activate', function (event) {
   );
 });
 
+function offlineResponse() {
+  return new Response('', { status: 504, statusText: 'Offline' });
+}
+
 self.addEventListener('fetch', function (event) {
   var url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.pathname.indexOf('/api/') === 0) return;
@@ -23,6 +27,19 @@ self.addEventListener('fetch', function (event) {
       var copy = res.clone();
       caches.open(CACHE).then(function (cache) { cache.put(event.request, copy); });
       return res;
-    }).catch(function () { return caches.match(event.request); })
+    }).catch(function () {
+      /* Offline. Always hand back a real Response: a promise that resolves to
+         undefined is a network error for the page. A page load with nothing
+         cached for that exact URL opens the cached shell instead of failing. */
+      return caches.match(event.request).then(function (hit) {
+        if (hit) return hit;
+        if (event.request.mode === 'navigate') {
+          return caches.match('/').then(function (shell) {
+            return shell || offlineResponse();
+          });
+        }
+        return offlineResponse();
+      });
+    })
   );
 });
