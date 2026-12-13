@@ -123,12 +123,19 @@
   }
 
   /* ---------------- keepalive ----------------
-     While a session runs we ping /api/beat every 25s. If the tab is closed, the browser is
-     force-stopped or the phone dies, the beats stop and the server saves the session at the
-     last beat instead of losing it. The session id lives in localStorage so it survives a
-     reload, and every page beats, not only the timer page. */
+     While a session runs the page pings /api/beat every 25s, and the server credits a session
+     only up to its last beat, so nothing is counted while the app was not alive.
+
+     Hidden tabs are the special case. Browsers throttle a hidden tab's timers and phones freeze
+     them entirely, so silence there does not mean the device died. The page reports 'hide' when
+     it goes away and 'show' when it comes back: while hidden the server keeps the session open
+     and does not close it for silence, and the 'show' proves the device was alive the whole
+     time, so the hidden stretch counts. A device that actually dies never sends 'show'; its
+     session closes at the last beat, and a fresh page load ('resume') is not allowed to credit
+     the gap either. */
   var SESSION_KEY = 'fl.session';
   var beatTimer = null;
+  var hiddenAt = 0;
 
   function storedSession() {
     try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; }
@@ -141,8 +148,16 @@
     } catch (e) { /* private mode */ }
   }
 
-  function beat(sessionId) {
-    return api('/api/beat', { method: 'POST', body: { deviceId: deviceId(), sessionId: sessionId } })
+  function beat(mode, extra) {
+    var sid = storedSession();
+    if (!sid) return Promise.resolve(null);
+    var body = { deviceId: deviceId(), sessionId: sid, mode: mode || 'tick' };
+    if (extra) {
+      for (var k in extra) {
+        if (Object.prototype.hasOwnProperty.call(extra, k)) body[k] = extra[k];
+      }
+    }
+    return api('/api/beat', { method: 'POST', body: body })
       .then(function (data) {
         if (!data || data.closed) {
           setSession(null);
@@ -157,11 +172,10 @@
   function startBeats() {
     var id = storedSession();
     if (!id || beatTimer) return;
-    beat(id);
+    beat('tick');
     beatTimer = setInterval(function () {
-      var sid = storedSession();
-      if (!sid) { stopBeats(); return; }
-      beat(sid);
+      if (!storedSession()) { stopBeats(); return; }
+      beat('tick');
     }, 25000);
   }
 
@@ -171,6 +185,7 @@
 
   function markRunning(sessionId) {
     setSession(sessionId);
+    beat('tick');
     startBeats();
   }
 
@@ -179,20 +194,36 @@
     stopBeats();
   }
 
-  function beacon() {
+  function sendBeacon(mode) {
     var sid = storedSession();
     if (!sid || !navigator.sendBeacon) return;
     try {
-      var blob = new Blob([JSON.stringify({ deviceId: deviceId(), sessionId: sid })], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify({ deviceId: deviceId(), sessionId: sid, mode: mode })], { type: 'application/json' });
       navigator.sendBeacon('/api/beat', blob);
     } catch (e) { /* ignore */ }
   }
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) beacon();
-    else startBeats();
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      sendBeacon('hide');
+      return;
+    }
+    var wasHidden = hiddenAt;
+    hiddenAt = 0;
+    if (!storedSession()) return;
+    beat('show', wasHidden ? { hiddenMs: Date.now() - wasHidden } : null);
+    startBeats();
   });
-  window.addEventListener('pagehide', beacon);
+
+  window.addEventListener('pagehide', function () {
+    hiddenAt = Date.now();
+    sendBeacon('hide');
+  });
+
+  /* Loading a page with a session in localStorage is a reload, not a live tab: 'resume' lets the
+     server refuse to credit a gap it cannot vouch for. */
+  if (storedSession()) beat('resume');
 
   window.FL = {
     CATS: CATS,
