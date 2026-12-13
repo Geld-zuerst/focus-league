@@ -7,8 +7,10 @@ module.exports = async (req, res) => {
 
   try {
     const db = getPool();
+    const started = Date.now();
     await sweep(db);
     const board = await leaderboard(db, period, UUID_RE.test(deviceId) ? deviceId : null);
+    res.setHeader('server-timing', 'db;dur=' + (Date.now() - started));
     return json(res, 200, {
       period,
       entries: board.entries,

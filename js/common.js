@@ -148,9 +148,15 @@
     } catch (e) { /* private mode */ }
   }
 
+  var lastBeatAt = 0;
+
   function beat(mode, extra) {
     var sid = storedSession();
     if (!sid) return Promise.resolve(null);
+    /* a page that loads with a session sends 'resume' and then starts the interval: skip the
+       duplicate tick so one page load costs one request, not two */
+    if (mode === 'tick' && Date.now() - lastBeatAt < 5000) return Promise.resolve(null);
+    lastBeatAt = Date.now();
     var body = { deviceId: deviceId(), sessionId: sid, mode: mode || 'tick' };
     if (extra) {
       for (var k in extra) {
