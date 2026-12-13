@@ -1,3 +1,19 @@
+/* Self-hosted so a third-party stylesheet does not block first paint.
+   Inter and JetBrains Mono, both SIL Open Font License 1.1. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-var.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-var.woff2') format('woff2');
+}
 /* ============================================================
    Focus League - design system
    dark warm charcoal surfaces, amber accent, coral for "live" and stop

@@ -20,17 +20,11 @@ module.exports = async (req, res) => {
       `update sessions
           set last_beat_at = now()
         where id = $1 and device_id = $2 and status = 'running'
-        returning started_at`,
+        returning greatest(0, floor(extract(epoch from (now() - started_at))))::int as elapsed`,
       [sessionId, deviceId]
     );
     if (!updated.rows.length) return json(res, 200, { closed: true });
-
-    await db.query('update devices set last_seen = now() where id = $1', [deviceId]);
-    const elapsed = await db.query(
-      "select greatest(0, floor(extract(epoch from (now() - $1::timestamptz))))::int as secs",
-      [updated.rows[0].started_at]
-    );
-    return json(res, 200, { closed: false, elapsed: elapsed.rows[0].secs });
+    return json(res, 200, { closed: false, elapsed: updated.rows[0].elapsed });
   } catch (err) {
     console.error('beat failed', err.message);
     return json(res, 500, { error: 'server_error' });

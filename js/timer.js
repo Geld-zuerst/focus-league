@@ -139,7 +139,7 @@
         if (data.discarded) FL.toast('Under a minute, so it was not counted.');
         else if (data.capped) FL.toast('Session capped at 4 hours and logged.');
         else FL.toast('Logged ' + FL.fmtShort(data.countedSeconds) + (auto ? ' (auto-stopped at 4h).' : '. Nice.'));
-        return refresh().then(refreshMini);
+        return Promise.all([refresh(), refreshMini()]);
       })
       .catch(function (err) { FL.toast(err.message || 'Could not stop the timer.'); })
       .then(function () { state.busy = false; el.btn.disabled = false; });
@@ -232,7 +232,7 @@
 
   /* The server closed the session because the beats stopped. */
   document.addEventListener('fl:session-closed', function () {
-    refresh().then(refreshMini);
+    Promise.all([refresh(), refreshMini()]);
   });
 
   selectCategory((function () {
@@ -241,7 +241,7 @@
   setRunningUI(false);
   paint();
   el.miniRows.innerHTML = FL.skeleton(3);
-  refresh().then(refreshMini);
+  Promise.all([refresh(), refreshMini()]);
 
   setInterval(function () {
     if (!document.hidden) { refresh(); refreshMini(); }

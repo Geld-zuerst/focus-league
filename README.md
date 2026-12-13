@@ -49,7 +49,8 @@ document (clean URLs on Vercel), so links, back button and refreshes all work.
 
 Warm charcoal surfaces, one amber accent, and a coral tone reserved for a live session. Inter for
 interface text, JetBrains Mono for numbers (tabular figures everywhere so digits never
-jitter). The timer page leads with the clock: a huge tabular readout, a minute rail under it,
+jitter). Both fonts are self-hosted in `fonts/` (Inter and JetBrains Mono, SIL Open Font License 1.1)
+so no third-party stylesheet blocks the first paint. The timer page leads with the clock: a huge tabular readout, a minute rail under it,
 and a single button that turns coral while a session runs. The board is ranked rows with a
 proportional bar and your own row marked; stats has a real seven-day bar chart with a value
 axis. Mobile gets a floating three-tab bar, wide screens a segmented pill nav with icons.
