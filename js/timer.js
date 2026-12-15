@@ -128,6 +128,11 @@
       .then(function () { state.busy = false; el.btn.disabled = false; });
   }
 
+  /* The board may be served from the edge cache, so tell it that our row just changed. */
+  function markLogged() {
+    try { localStorage.setItem('fl.lastLog', String(Date.now())); } catch (e) { /* private mode */ }
+  }
+
   function stop(auto) {
     if (state.busy || !state.session) return;
     state.busy = true;
@@ -136,6 +141,7 @@
     FL.api('/api/stop', { method: 'POST', body: { deviceId: FL.deviceId, sessionId: id } })
       .then(function (data) {
         endUI();
+        markLogged();
         if (data.discarded) FL.toast('Under a minute, so it was not counted.');
         else if (data.capped) FL.toast('Session capped at 4 hours and logged.');
         else FL.toast('Logged ' + FL.fmtShort(data.countedSeconds) + (auto ? ' (auto-stopped at 4h).' : '. Nice.'));
@@ -232,6 +238,7 @@
 
   /* The server closed the session because the beats stopped. */
   document.addEventListener('fl:session-closed', function () {
+    markLogged();
     Promise.all([refresh(), refreshMini(true)]);
   });
 
