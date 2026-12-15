@@ -478,7 +478,9 @@ main {
   gap: 7px;
   margin-top: 2px;
 }
-@media (min-width: 480px) { .cats { grid-template-columns: repeat(4, 1fr); } }
+/* four across only once a tile is wide enough to hold "Open source" and the Others
+   examples without crushing them */
+@media (min-width: 620px) { .cats { grid-template-columns: repeat(4, 1fr); } }
 
 .cat {
   display: inline-flex;
@@ -534,7 +536,7 @@ main {
   color: var(--dim);
 }
 .cat-examples.is-on .cat-eg { color: rgba(255, 255, 255, 0.72); }
-@media (min-width: 480px) {
+@media (min-width: 620px) {
   .cat-examples .cat-eg { font-size: 9.5px; }
 }
 
