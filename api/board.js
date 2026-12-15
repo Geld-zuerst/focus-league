@@ -4,9 +4,6 @@ module.exports = async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const period = url.searchParams.get('period') === 'week' ? 'week' : 'day';
   const deviceId = String(url.searchParams.get('deviceId') || '');
-  // The board page is opened again and again through the day. Let the edge answer those in
-  // milliseconds; the client asks for fresh=1 right after it logs a session.
-  const fresh = url.searchParams.get('fresh') === '1';
 
   try {
     const db = getPool();
@@ -16,9 +13,10 @@ module.exports = async (req, res) => {
     const dbMs = Date.now() - started;
     res.setHeader('server-timing', 'db;dur=' + dbMs);
     if (dbMs > 500) console.log('slow board read', JSON.stringify({ period, dbMs }));
-    res.setHeader('cache-control', fresh
-      ? 'no-store'
-      : 'public, s-maxage=15, stale-while-revalidate=45');
+    /* No shared cache here: the response carries which row is yours, and the device id in the
+       query string doubles as the credential for /api/me. Personalised data does not belong in
+       an edge cache keyed by a credential. Repeat opens are cheap enough without it. */
+    res.setHeader('cache-control', 'no-store');
     return json(res, 200, {
       period,
       entries: board.entries,
