@@ -126,8 +126,8 @@ Set `DATABASE_URL` and `IP_SALT` in the project environment first.
 
 ## Contributing
 
-Issues and pull requests are open to anyone. This is a small project for a student group,
-so keep changes focused and explain them.
+Issues and pull requests are open to anyone. This is a small project, so keep changes
+focused and explain them.
 
 - **Bugs, ideas, questions:** open an issue at
   <https://github.com/imutkarshh07/focus-league/issues>. Say what you did, what you
