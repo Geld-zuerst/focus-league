@@ -1,4 +1,4 @@
-var CACHE = 'focus-league-v15';
+var CACHE = 'focus-league-v16';
 var ASSETS = ['/', '/leaderboard', '/stats', '/about', '/styles.css', '/js/common.js', '/fonts/inter-var.woff2', '/fonts/jetbrains-mono-var.woff2', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', function (event) {

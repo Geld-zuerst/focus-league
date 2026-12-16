@@ -1,7 +1,9 @@
 # Focus League
 
-An anonymous focus timer with a daily and weekly leaderboard, built for a student group
-that wants consistency and healthy competition without turning it into a social network.
+An anonymous focus timer with a daily and weekly leaderboard: consistency and healthy
+competition without turning it into a social network.
+
+Made by [Utkarsh](https://github.com/imutkarshh07).
 
 Start the clock only for work that moves your goals: competitive programming, open source
 and GSoC, your own AI/ML tracks, and anything else that genuinely moves you forward.
