@@ -44,7 +44,7 @@ Live app: <https://focus-league-app.vercel.app>
 | --- | --- |
 | `/` | Timer, today's quick stats and the top of today's board |
 | `/leaderboard` | Full board, today or this week (`?period=week`) |
-| `/stats` | Your totals, streak, best day, last 7 days, recent sessions |
+| `/stats` | Your totals, streak, best day, Mon–Sun chart, day/week grouped sessions |
 | `/about` | Why it exists, what counts as focus, how it is built |
 
 Mobile uses a bottom tab bar; wide screens get the top nav. Every page is a real
@@ -75,7 +75,7 @@ Skeleton rows cover the first load, and the toast matches the surfaces.
 | POST | `/api/stop` | Stop a session, compute counted seconds, return rank |
 | GET | `/api/board?period=day\|week&deviceId=` | Leaderboard with your row marked |
 | GET | `/api/me?deviceId=` | Your totals, streak, ranks, running session |
-| GET | `/api/history?deviceId=` | Last 14 days of daily totals and your 12 recent sessions |
+| GET | `/api/history?deviceId=` | This week (Mon–Sun) and last week daily totals and your 50 recent sessions |
 | GET | `/api/health` | Liveness and database check |
 
 ## Environment

@@ -7,7 +7,7 @@
 <meta name="description" content="Your own focus hours, streak, best day and recent sessions. Nothing here is tied to a name.">
 <meta name="theme-color" content="#090705">
 <meta property="og:title" content="My stats - Focus League">
-<meta property="og:description" content="Your own focus hours, streak and last seven days. Nothing here is tied to a name.">
+<meta property="og:description" content="Your own focus hours, streak and weekly chart. Nothing here is tied to a name.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -72,19 +72,25 @@
   </section>
 
   <section class="card">
-    <div class="card-head">
-      <h2>Last 7 days</h2>
-      <span class="card-note" id="weekNote"></span>
+    <div class="card-head chart-head">
+      <h2>This week</h2>
+      <div class="week-totals" id="weekNote"></div>
     </div>
-    <div class="chart" id="chart" role="img" aria-label="Focus time for the last seven days"></div>
+    <div class="chart" id="chart" role="img" aria-label="Focus time from Monday to Sunday"></div>
   </section>
 
   <section class="card">
-    <div class="card-head">
-      <h2>Recent sessions</h2>
-      <span class="card-note" id="sessionCount"></span>
+    <div class="card-head sessions-head">
+      <div class="sessions-head-title">
+        <h2>Recent sessions</h2>
+        <span class="card-note" id="sessionCount"></span>
+      </div>
+      <div class="seg" role="tablist" aria-label="Group recent sessions">
+        <button class="seg-btn is-on" data-group="day" role="tab" aria-selected="true" type="button">Day wise</button>
+        <button class="seg-btn" data-group="week" role="tab" aria-selected="false" type="button">Week wise</button>
+      </div>
     </div>
-    <ul class="sessions" id="sessions"></ul>
+    <div class="session-groups" id="sessions"></div>
     <div class="empty" id="empty" hidden>
       <span class="empty-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4" stroke-dasharray="3 3"/><path d="M12 8.6v6.8M8.6 12h6.8"/></svg>

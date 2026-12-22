@@ -8,6 +8,24 @@ function istDateStr(date) {
   }).format(date);
 }
 
+function shiftDays(dateStr, delta) {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+function weekStartStr(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00Z');
+  const offset = (d.getUTCDay() + 6) % 7;
+  return shiftDays(dateStr, -offset);
+}
+
+function weekDates(startStr) {
+  const out = [];
+  for (let i = 0; i < 7; i += 1) out.push(shiftDays(startStr, i));
+  return out;
+}
+
 module.exports = async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const deviceId = String(url.searchParams.get('deviceId') || '');
@@ -23,7 +41,7 @@ module.exports = async (req, res) => {
               count(*)::int as n
          from sessions
         where device_id = $1 and status = 'done'
-          and started_at >= now() - interval '14 days'
+          and started_at >= (date_trunc('week', now() at time zone '${IST}') - interval '7 days') at time zone '${IST}'
         group by 1
         order by 1`,
       [deviceId]
@@ -34,22 +52,34 @@ module.exports = async (req, res) => {
          from sessions
         where device_id = $1
         order by started_at desc
-        limit 12`,
+        limit 50`,
       [deviceId]
     );
 
     const today = istDateStr(new Date());
+    const thisWeekStart = weekStartStr(today);
+    const lastWeekStart = shiftDays(thisWeekStart, -7);
+    const thisWeek = weekDates(thisWeekStart);
+    const lastWeek = weekDates(lastWeekStart);
+
     const last7 = [];
-    const base = new Date(today + 'T00:00:00Z');
-    for (let i = 6; i >= 0; i -= 1) {
-      const d = new Date(base);
-      d.setUTCDate(d.getUTCDate() - i);
-      last7.push(d.toISOString().slice(0, 10));
-    }
+    for (let i = 6; i >= 0; i -= 1) last7.push(shiftDays(today, -i));
+
+    const byDay = new Map();
+    for (const r of days.rows) byDay.set(String(r.d).slice(0, 10), r.secs);
+
+    let thisWeekTotal = 0;
+    for (const d of thisWeek) thisWeekTotal += byDay.get(d) || 0;
+    let lastWeekTotal = 0;
+    for (const d of lastWeek) lastWeekTotal += byDay.get(d) || 0;
 
     return json(res, 200, {
       today,
       last7,
+      thisWeek,
+      lastWeek,
+      thisWeekTotal,
+      lastWeekTotal,
       days: days.rows.map((r) => ({ d: r.d, secs: r.secs, n: r.n })),
       sessions: recent.rows.map((r) => ({
         id: r.id,
